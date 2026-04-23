@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YearsHappycolor | Happyスイッチ診断</title>
+    <style>
+        :root {
+            --primary-bg: #f0f9f8; 
+            --accent-green: #7fbcb0; 
+            --card-bg: #ffffff;
+            --text-color: #3e4a48;
+            --year-box: #fff9f0;
+            --monthly-box: #e8f5f3;
+            --daily-box: #f9fdfd;
+        }
+
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; 
+            line-height: 1.6; color: var(--text-color); max-width: 600px; margin: 0 auto; padding: 20px; background-color: var(--primary-bg); 
+        }
+
+        .container { 
+            background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(127, 188, 176, 0.2); 
+        }
+
+        h1 { text-align: center; color: var(--accent-green); font-size: 1.6rem; margin-bottom: 5px; }
+        p.intro { font-size: 0.9rem; color: #6a7d7a; text-align: center; margin-bottom: 30px; }
+
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; }
+        input[type="date"] { width: 100%; padding: 12px; border: 2px solid #e0eeec; border-radius: 10px; box-sizing: border-box; font-size: 1rem; }
+
+        button { 
+            width: 100%; padding: 18px; background-color: var(--accent-green); border: none; border-radius: 10px; 
+            color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.3s; 
+        }
+        button:hover { background-color: #68a398; transform: translateY(-2px); }
+        
+        #result { display: none; margin-top: 35px; border-top: 2px solid #eef7f6; padding-top: 25px; }
+        
+        .section { margin-bottom: 25px; padding: 20px; border-radius: 15px; border: 1px solid #e0eeec; }
+        .section-year { background-color: var(--year-box); border: 2px solid #ffedcc; }
+        .section-monthly { background-color: var(--monthly-box); }
+        .section-daily { background-color: var(--daily-box); border: 2px solid var(--accent-green); }
+
+        /* CSSで作るイクイリブリアムボトル */
+        .bottle-container { display: flex; justify-content: center; margin: 15px 0; }
+        .css-bottle {
+            width: 60px; height: 100px;
+            border-radius: 8px 8px 12px 12px;
+            border: 2px solid #ddd;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+        .bottle-upper { height: 50%; width: 100%; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .bottle-lower { height: 50%; width: 100%; }
+
+        .result-title { font-weight: bold; color: #444; font-size: 1.1rem; margin-bottom: 10px; display: block; text-align: center; }
+        .bottle-name { font-size: 1.1rem; color: #d63384; font-weight: bold; display: block; text-align: center; margin-bottom: 5px; }
+        
+        .label-tag { font-size: 0.75rem; background: #fff; padding: 2px 8px; border-radius: 5px; color: var(--accent-green); font-weight: bold; margin-bottom: 10px; display: inline-block; border: 1px solid #e0eeec; }
+
+        .happy-box { background: rgba(255, 255, 255, 0.7); border-left: 4px solid #f06292; padding: 15px; margin-top: 10px; border-radius: 0 10px 10px 0; }
+        .warning-box { background: rgba(255, 255, 255, 0.7); border-left: 4px solid #ffc107; padding: 15px; margin-top: 10px; border-radius: 0 10px 10px 0; font-size: 0.85rem; }
+        
+        .kyon-msg { font-size: 0.95rem; font-style: italic; color: #d81b60; font-weight: bold; margin-top: 15px; display: block; text-align: center; line-height: 1.8; }
+
+        .section-d { text-align: center; background-color: #f0f4f4; padding: 30px; margin-top: 40px; border-radius: 15px; }
+        .btn-line { 
+            display: block; margin-top: 15px; padding: 15px; background-color: #06C755; color: #fff; 
+            text-decoration: none; border-radius: 10px; font-weight: bold; transition: 0.3s; text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>YearsHappycolor</h1>
+    <p class="intro">あなたの「Happyスイッチ」をオンにする！<br>色と数字の診断ツール</p>
+    
+    <div class="form-group">
+        <label for="birthday">あなたの生年月日</label>
+        <input type="date" id="birthday" required>
+    </div>
+    <button onclick="diagnose()">未来の扉をひらく（Happyリハーサルへ）</button>
+
+    <div id="result">
+        <div class="section section-year">
+            <span class="label-tag">2026年のイヤーボトル</span>
+            <span class="result-title">今年一年のあなたのテーマ</span>
+            <div class="bottle-container">
+                <div class="css-bottle">
+                    <div id="year-up" class="bottle-upper"></div>
+                    <div id="year-low" class="bottle-lower"></div>
+                </div>
+            </div>
+            <span class="bottle-name" id="year-bottle"></span>
+            <div class="happy-box" id="year-happy"></div>
+            <div class="warning-box" id="year-warning"></div>
+        </div>
+
+        <div class="section section-monthly">
+            <span class="label-tag">今月のHappyメッセージ</span>
+            <span class="result-title">今月、あなたが輝くための「魔法の色」</span>
+            <div class="bottle-container">
+                <div class="css-bottle">
+                    <div id="monthly-up" class="bottle-upper"></div>
+                    <div id="monthly-low" class="bottle-lower"></div>
+                </div>
+            </div>
+            <span class="bottle-name" id="monthly-bottle"></span>
+            <div class="happy-box" id="monthly-happy"></div>
+            <div class="warning-box" id="monthly-warning"></div>
+            <span class="kyon-msg">色と数字と楽しく向き合ってきたkyonには感じます！<br>あなたにはその力がもう備わっています！</span>
+        </div>
+
+        <div class="section section-daily">
+            <span class="label-tag" id="daily-date-label"></span>
+            <span class="result-title">今日のデイリーヒント</span>
+            <div class="bottle-container">
+                <div class="css-bottle">
+                    <div id="daily-up" class="bottle-upper"></div>
+                    <div id="daily-low" class="bottle-lower"></div>
+                </div>
+            </div>
+            <span class="bottle-name" id="daily-bottle"></span>
+            <div class="happy-box" id="daily-happy"></div>
+            <div class="warning-box" id="daily-warning"></div>
+        </div>
+
+        <div class="section-d">
+            <p>一生モノのHappy体質へ。<br>あなたの人生をフルリハーサルしましょう！</p>
+            <a href="https://n543evlp.autosns.app/line" class="btn-line" target="_blank">公式LINE登録はこちら</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// カラーコードの定義
+const colors = {
+    "ブルー": "#0000FF", "ディープマゼンタ": "#800080", "グリーン": "#008000", 
+    "イエロー": "#FFFF00", "ゴールド": "#FFD700", "レッド": "#FF0000", 
+    "ターコイズ": "#40E0D0", "クリア": "#F8F8FF", "ピンク": "#FFC0CB", 
+    "ヴァイオレット": "#EE82EE"
+};
+
+const data = {
+    1: { name: "B1 フィジカルレスキュー", up: "ブルー", low: "ディープマゼンタ", happy: "自信を持って決断を下し、周囲をリードしているあなたが見えます。新しいプロジェクトも順調ですね！", warning: "「自分が一番」という頑固さが出ると周囲が離れます。謙虚さを忘れずに。" },
+    2: { name: "B2 ピースボトル", up: "ブルー", low: "ブルー", happy: "聞き上手なあなたの周りに笑顔が増え、最高のサポート役として感謝されています。平和な人間関係が築けていますね。", warning: "相手に合わせすぎてNOと言えないと心が疲弊します。自分の平和も大切に。" },
+    3: { name: "B3 ハートボトル", up: "ブルー", low: "グリーン", happy: "正直な思いを伝えることで深い信頼で結ばれています。心からリラックスして毎日を心地よく過ごせていますね。", warning: "周囲に過剰に適応しすぎないよう、一人の時間を意識的に作って。" },
+    4: { name: "B4 サンライトボトル", up: "イエロー", low: "ゴールド", happy: "専門知識とユーモアが光り、周囲から頼られる存在になっています。あなたの知性が多くの人を笑顔にしています！", warning: "完璧主義からくる自信喪失に注意。「8割の出来でOK」と自分に合格点を出して。" },
+    5: { name: "B5 サンライズボトル", up: "イエロー", low: "レッド", happy: "湧き上がる情熱を形にして、新しい扉を次々と開いています。リーダーシップを発揮し、活気ある毎日ですね。", warning: "不安から優柔不断になった時は、まず自分を信じることから始めて。" },
+    6: { name: "B6 エナジーボトル", up: "レッド", low: "レッド", happy: "行動力でチャンスを掴み、経済的にも精神的にも豊かな成果を手にしています。溢れるエネルギーを実感できていますね！", warning: "ストレスを散財で解消しないようチェック。堅実な足元固めも忘れずに。" },
+    7: { name: "B7 ゲッセマネの園", up: "イエロー", low: "グリーン", happy: "広い視野で物事を見極め、プロセスそのものを楽しんでいます。落ち着いた判断力で、最善の道を選択できていますね。", warning: "決断力の欠如や嫉妬心が芽生えたら、深呼吸して自分の内側へ戻りましょう。" },
+    8: { name: "B8 イエロー／ブルー", up: "イエロー", low: "ブルー", happy: "鋭い洞察力で課題を解決し、人や組織を良い方向へ導いています。あなたの器用さが多方面で認められていますね！", warning: "八方美人になり「骨折り損」にならないよう、やるべきことの優先順位を明確に。" },
+    9: { name: "B9 クリスタル洞窟", up: "ターコイズ", low: "グリーン", happy: "独創的なアイデアが形になり、あなたの表現が多くの人の心に響いています。唯一無二のセンスが輝いていますね。", warning: "自分の世界に閉じこもりすぎず、現実的なタスクや周囲との調和も大切に。" },
+    10: { name: "B10 行って木を抱きなさい", up: "グリーン", low: "ターコイズ", happy: "運命のサイクルが好転し、素晴らしいチャンスが自然に舞い込んでいます。身を任せることで最高の場所へ辿り着けましたね。", warning: "変化を恐れて執着すると流れが止まります。不要なものは思い切って手放して。" },
+    11: { name: "B11 エッセネボトル 1", up: "クリア", low: "ピンク", happy: "深い慈愛で人と接し、安心感を与えるヒーラーとして慕われています。あなたの優しさが誰かの心を救っていますよ。", warning: "他人の感情を吸い込みすぎないよう、自分自身のケアを最優先に。" },
+    12: { name: "B12 新しい時代の平和", up: "クリア", low: "ブルー", happy: "古い価値観を脱ぎ捨て、軽やかに新しいステージへ進んでいます。今までにない解放感の中で、自分らしく輝けていますね。", warning: "「犠牲になっている」と感じる時は自分軸がズレているサイン。心の平和を取り戻して。" },
+    13: { name: "B13 チェンジ・イン・ザ・ネクスト・エラ", up: "クリア", low: "グリーン", happy: "変化の波を乗りこなし、全く新しい自分に生まれ変わった喜びを実感しています。素晴らしい再スタートが切れましたね！", warning: "過去のパターンに固執しないこと。古い服を脱ぐように、過去を置いていきましょう。" },
+    14: { name: "B14 知恵の新時代の夜明け", up: "クリア", low: "ゴールド", happy: "長年の経験が知恵へと変わり、多くの人の指針となっています。あなたの言葉に重みが加わり、深い信頼を得ていますね。", warning: "自分の正義を押し通そうとすると摩擦が起きます。柔軟な対話を心がけて。" },
+    15: { name: "B15 新時代の奉仕", up: "クリア", low: "ヴァイオレット", happy: "才能を社会に活かし、やりがいと豊かさを同時に受け取っています。周囲と共に豊かになる喜びを噛みしめていますね。", warning: "働きすぎに注意。休息も「質の高い奉仕」の一部だと心得て。" },
+    16: { name: "B16 菫色の衣", up: "ヴァイオレット", low: "ヴァイオレット", happy: "精神的な成長を遂げ、直感と行動がピタリと一致しています。迷いのない強さを持ち、軽やかに日々を過ごせていますね。", warning: "理論武装に逃げないこと。感じたことをそのまま行動に移す勇気を持って。" },
+    17: { name: "B17 吟遊詩人 1", up: "グリーン", low: "ヴァイオレット", happy: "自分のストーリーを分かち合うことで、多くの人を勇気づけています。あなたの発信が希望の光となって広がっていますね。", warning: "過去の失敗を悔やむより、これからの計画を語るエネルギーに変えましょう。" },
+    18: { name: "B18 エジプシャンボトル 1", up: "イエロー", low: "ヴァイオレット", happy: "物事の本質を見抜き、最適な選択を積み重ねています。自分の中の「軸」がしっかりとし、揺るぎない自信を持てえていますね。", warning: "疑い深さが出た時は、信頼できる人にだけは心を開いてみて。" },
+    19: { name: "B19 物質界に生きる", up: "レッド", low: "ヴァイオレット", happy: "実務的な能力が開花し、目標を確実に形にしています。地に足のついた生活の中で、大きな安心感を手に入れていますね。", warning: "自己表現を恥ずかしがらずに。あなたの成果は堂々と周りに見せていきましょう。" },
+    20: { name: "B20 スターチャイルド", up: "ブルー", low: "ピンク", happy: "過去のしがらみから解放され、純粋に楽しむ「新しい自分」に出会えています。未来へのワクワクが止まりませんね！", warning: "過去を蒸し返して自分を責めないこと。今の幸せに意識を向けて。" },
+    21: { name: "B21 新時代の愛", up: "グリーン", low: "ピンク", happy: "自分を無条件に愛することで、周囲からも溢れる愛を受け取っています。最高の人間関係に包まれ、心が満たされていますね。", warning: "自己犠牲はもう終わり。自分への愛をまず満たすことを優先して。" },
+    22: { name: "B22 再生者のボトル", up: "イエロー", low: "ピンク", happy: "全ての経験を糧にして、より強く、美しく再生しています。新しい可能性の扉が大きく開き、希望に満ちた活動が始まっています。", warning: "固定観念に縛られないこと。あなたは何度でも新しくなれる存在です。" }
+};
+
+function sumDigits(n) {
+    let s = String(n).split('').reduce((a, b) => a + Number(b), 0);
+    return s > 9 ? String(s).split('').reduce((a, b) => a + Number(b), 0) : s;
+}
+
+function getBottleNum(num) {
+    let n = num;
+    while (n > 22) n -= 22;
+    return n <= 0 ? 1 : n;
+}
+
+function diagnose() {
+    const bdayInput = document.getElementById('birthday').value;
+    if (!bdayInput) return alert("生年月日を入力してください");
+
+    const date = new Date(bdayInput);
+    const m = date.getMonth() + 1;
+    const d = date.getDate();
+    const today = new Date();
+    const thisYear = 2026;
+    const thisMonth = today.getMonth() + 1;
+    const thisDay = today.getDate();
+
+    const yearNum = getBottleNum(sumDigits(thisYear + m + d));
+    const monthlyNum = getBottleNum(yearNum + thisMonth);
+    const dailyNum = getBottleNum(yearNum + thisMonth + sumDigits(thisDay));
+
+    const yData = data[yearNum];
+    const mData = data[monthlyNum];
+    const dData = data[dailyNum];
+
+    // 色と内容を反映
+    const setBottle = (prefix, bData) => {
+        document.getElementById(prefix + '-up').style.backgroundColor = colors[bData.up];
+        document.getElementById(prefix + '-low').style.backgroundColor = colors[bData.low];
+        document.getElementById(prefix + '-bottle').innerText = bData.name + " (" + bData.up + "/" + bData.low + ")";
+        document.getElementById(prefix + '-happy').innerHTML = "<strong>【Happyリハーサル】</strong><br>" + bData.happy;
+        document.getElementById(prefix + '-warning').innerHTML = "<strong>【注意点】</strong><br>" + bData.warning;
+    };
+
+    setBottle('year', yData);
+    setBottle('monthly', mData);
+    setBottle('daily', dData);
+    document.getElementById('daily-date-label').innerText = `${thisMonth}月${thisDay}日のメッセージ`;
+
+    document.getElementById('result').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('result').offsetTop, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
